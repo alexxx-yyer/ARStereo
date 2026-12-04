@@ -1,0 +1,3 @@
+# macOS metadata (this repo lives on an exFAT volume, which spawns AppleDouble ._* files)
+.DS_Store
+._*
