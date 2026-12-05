@@ -2,6 +2,9 @@ MIT License
 
 Copyright (c) 2026 Zhiyue Zhang
 Portions Copyright (c) 2026 Xianqi Wang (PromptStereo)
+Portions Copyright (c) 2025 Junda Cheng (MonSter)
+Portions Copyright (c) 2023 Gangwei Xu (IGEV-Stereo)
+Portions Copyright (c) 2021 Princeton Vision & Learning Lab (RAFT-Stereo)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -22,9 +25,9 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 -------------------------------------------------------------------------------
-This license covers the source code in this repository EXCEPT the files under
-`arstereo/model/depth_anything_v3/` that carry a ByteDance or Meta copyright
-header, which are licensed under the Apache License 2.0 (see
-`LICENSES/Apache-2.0.txt`). Pretrained weights are distributed separately and
-are NOT covered by this license; see the "License" section of README.md.
-See THIRD_PARTY_NOTICES.md for all third-party attributions.
+Files under `arstereo/model/depth_anything_v3/` that carry a ByteDance or Meta
+copyright header (from Depth Anything 3 and DINOv2) are NOT covered by the MIT
+license above: they are licensed under the Apache License 2.0
+(http://www.apache.org/licenses/LICENSE-2.0) and have been modified (trimmed to
+the monocular inference path). Pretrained weights are distributed separately
+and are NOT covered by this license; see the "License" section of README.md.

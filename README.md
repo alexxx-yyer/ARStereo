@@ -140,7 +140,6 @@ ARStereo builds on [PromptStereo](https://github.com/Windsrain/PromptStereo),
 [IGEV-Stereo](https://github.com/gangweix/IGEV),
 [RAFT-Stereo](https://github.com/princeton-vl/RAFT-Stereo) and
 [MonSter](https://github.com/Junda24/MonSter). We thank the authors for releasing their code.
-See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for their licenses.
 
 ## Citation
 
@@ -156,8 +155,7 @@ See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for their licenses.
 ## License
 
 - **Code**: [MIT](LICENSE). Files in `arstereo/model/depth_anything_v3/` that carry a ByteDance or
-  Meta copyright header are under [Apache-2.0](LICENSES/Apache-2.0.txt). Third-party attributions
-  are in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+  Meta copyright header are under [Apache-2.0](http://www.apache.org/licenses/LICENSE-2.0).
 - **DA3MONO-LARGE weights**: Apache-2.0, downloaded from the official Hugging Face repository and
   not redistributed here.
 - **ARStereo weights**: for **non-commercial research use only**. Several training datasets (e.g.
