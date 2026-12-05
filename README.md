@@ -1,60 +1,165 @@
 <div align="center">
+<h1>ARStereo</h1>
+<h3>Stereo Matching with a Monocular Depth Prior</h3>
 
-# ARStereo: Rethinking Monocular Geometry Priors for Zero-Shot Non-Lambertian Stereo Matching
+<a href="#"><img src="https://img.shields.io/badge/arXiv-coming%20soon-b31b1b" height="20" alt="arXiv"></a>
+<a href="https://huggingface.co/TODO/ARStereo"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Model-blue" height="20" alt="Model"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-lightgrey" height="20" alt="License"></a>
 
-**Zhiyue Zhang**<sup>\*</sup> · **Muxin Liu**<sup>\*</sup> · **Xiaoyang Lyu** · **Xiaojuan Qi**<sup>†</sup>
-
-The University of Hong Kong
-
-<sup>\*</sup>Equal contribution &nbsp;&nbsp; <sup>†</sup>Corresponding author
-
-### AAAI 2027
-
-Paper (coming soon) · arXiv (coming soon) · ARS Dataset (coming soon)
-
+Zhiyue Zhang
 </div>
 
-<p align="center">
-  <img src="assets/teaser.png" width="480" alt="ARStereo teaser: accuracy comparison with state-of-the-art stereo methods and visual results on Booster">
-</p>
+## Overview
 
-> [!NOTE]
-> This repository is a placeholder. Code, pretrained models, and the ARS dataset will be released here. Watch this repository to get notified.
+**ARStereo** is a stereo matching network built on a frozen
+[Depth Anything 3](https://github.com/ByteDance-Seed/Depth-Anything-3) monocular model (DA3MONO-LARGE).
+A GWC cost volume gives the initial disparity, and a GRU refines it using mono features and a
+surface-normal prior. The mono model only contributes structure; the metric scale comes from stereo matching.
 
-## News
+```
+ARStereo/
+├── arstereo/        model, data, evaluation
+├── configs/         Hydra configs (model + training recipes)
+├── train.py         training
+└── evaluate.py      evaluation
+```
 
-- **[2026-12]** ARStereo is accepted to AAAI 2027. Repository created.
+All commands are run from the repository root.
 
-## Abstract
+## Checkpoints
 
-Recent stereo foundation models, enabled by large-scale training data and pretrained visual representations, have demonstrated strong zero-shot generalization across diverse scenes. Nevertheless, they remain unreliable on non-Lambertian surfaces, such as reflective and transparent objects, where view-dependent appearance makes binocular correspondence inherently ambiguous. Although targeted training data can improve performance in these challenging regions, excessive specialization may compromise the general matching capability of stereo foundation models. To address this challenge, we propose **ARStereo**, a framework that combines complementary model-level and data-level designs. At the model level, we introduce a Monocular-to-Stereo Adapter (M2SA), which transforms intermediate representations from a frozen monocular depth foundation model into multi-scale, matching-aware structural features before cost-volume construction. We further incorporate surface-consistency guidance into recurrent refinement, leveraging local geometric discrepancies between monocular and stereo estimates to guide disparity updates. Together, these designs enable the stereo network to exploit hierarchical geometric priors as effective complementary cues when binocular evidence is unreliable. At the data level, we construct the Ambiguous Regions Stereo (ARS) dataset, comprising 25K synthetic stereo pairs with diverse objects, non-Lambertian materials, and illumination conditions. By balancing ARS with general stereo training data, ARStereo improves matching in challenging regions while preserving broad zero-shot generalization. Experiments show that ARStereo achieves state-of-the-art performance on Booster and substantial improvements on reflective and transparent regions, while maintaining leading or competitive zero-shot accuracy on KITTI and Middlebury. Qualitative results further demonstrate robust generalization to in-the-wild non-Lambertian scenes.
+| | where |
+|---|---|
+| ARStereo (`--models arstereo`, trained with `train_mix_v4`) | Hugging Face [`TODO/ARStereo`](https://huggingface.co/TODO/ARStereo) → `checkpoints/dav3-mix-v4-shape-normal-gru/final.pth` |
+| DA3MONO-LARGE (frozen backbone) | Hugging Face [`depth-anything/DA3MONO-LARGE`](https://huggingface.co/depth-anything/DA3MONO-LARGE) → `checkpoints/DA3MONO-LARGE/` |
 
-## Method
+Download everything into `checkpoints/`:
 
-<p align="center">
-  <img src="assets/architecture.png" width="100%" alt="ARStereo architecture overview">
-</p>
+```bash
+pip install -U "huggingface_hub[cli]"
+hf download depth-anything/DA3MONO-LARGE --local-dir checkpoints/DA3MONO-LARGE
+hf download TODO/ARStereo --local-dir checkpoints
+```
 
-**(a)** Overview of ARStereo. The Monocular-to-Stereo Adapter (M2SA) converts the frozen encoder features (the DINOv2 ViT of DA3-Mono) into multi-scale matching-aware stereo features for cost-volume construction and initial disparity prediction, and the GRU refines the disparity under Surface-Consistency Guidance (SCG).
-**(b)** M2SA performs stereo channel adaptation, pyramid scale alignment, and local matching refinement on multi-level DA3-Mono features.
-**(c)** SCG fuses the normal discrepancy between the monocular and stereo branches into the context feature to guide each recurrent update.
+To keep them elsewhere, edit `ckpt_root` / `dav3_ckpt` in [`arstereo/eval/configs.yaml`](arstereo/eval/configs.yaml).
 
-## Release Plan
+## Environment setup
 
-- [ ] Inference code and pretrained checkpoints
-- [ ] Evaluation scripts (KITTI 2012 / 2015, Middlebury, Booster)
-- [ ] Training code
-- [ ] ARS dataset (25K synthetic stereo pairs)
+Tested with Python 3.10, PyTorch 2.3.1 + CUDA 11.8 on NVIDIA RTX 3090 GPUs.
+
+```bash
+conda create -n arstereo python=3.10 -y && conda activate arstereo
+pip install torch==2.3.1 torchvision==0.18.1 --index-url https://download.pytorch.org/whl/cu118
+pip install -e .
+```
+
+## Evaluation
+
+### Data
+
+All datasets are read from `$DATA_ROOT` (default: `./datasets`). Missing datasets are skipped.
+
+```bash
+export DATA_ROOT=/path/to/datasets
+```
+
+```
+$DATA_ROOT/
+├── MiddEval3/   Middlebury2021/   ETH3D/   kitti2012/   kitti2015/   DrivingStereo/
+└── booster_gt/train/
+```
+
+### Run
+
+```bash
+python evaluate.py --bench standard     --models arstereo   # Middlebury, ETH3D, KITTI, DrivingStereo, Booster
+python evaluate.py --bench booster      --models arstereo   # Booster: transparent / non-transparent regions
+```
+
+Useful options: `--datasets eth3d kitti2015` (standard only), `--max-samples 1` (smoke test),
+`--vis` (save disparity / error maps), `--max-disp 192` (pixels with GT ≥ this are ignored, default 192).
+Metrics are written to `output_*/<model>/`.
+
+To evaluate a new checkpoint, add an entry under `models:` in
+[`arstereo/eval/configs.yaml`](arstereo/eval/configs.yaml) and register the same key in
+`MODEL_CLASSES` in [`arstereo/eval/registry.py`](arstereo/eval/registry.py).
+
+## Training
+
+### Training data
+
+| dataset | config key | ratio in `train_mix_v4` |
+|---|---|---|
+| [SceneFlow](https://lmb.informatik.uni-freiburg.de/resources/datasets/SceneFlowDatasets.en.html) (cleanpass) | `SceneFlowFull` | 0.45 |
+| ARSD (ours, simulated; release coming soon) | `Illumination` | 0.10 |
+| [FoundationStereo Dataset (FSD)](https://github.com/NVlabs/FoundationStereo) | `FoundationStereo` | 0.13 |
+| [CREStereo](https://github.com/megvii-research/CREStereo) | `CREStereo` | 0.10 |
+| TranScene (transparent / reflective) | `TranScene` | 0.10 |
+| [Falling Things](https://research.nvidia.com/publication/2018-06_falling-things-synthetic-dataset-3d-object-detection-and-pose-estimation) | `FallingThings` | 0.07 |
+| [Virtual KITTI 2](https://europe.naverlabs.com/research/computer-vision/proxy-virtual-worlds-vkitti-2/) | `VirtualKITTI2` | 0.05 |
+
+Training data is also read from `$DATA_ROOT`:
+
+```
+$DATA_ROOT/
+├── sceneflow/   ARSD/   FSD/   CREStereo/   TranScene/   FallingThings/   vkitti2/
+```
+
+Expected folder layouts are in [`arstereo/data/stereo_dataset.py`](arstereo/data/stereo_dataset.py).
+
+### Launching
+
+```bash
+CUDA_VISIBLE_DEVICES=0,1,2,3 accelerate launch --num_processes 4 --mixed_precision bf16 \
+    train.py --config-name train_mix_v4
+```
+
+Append `resume_ckpt=latest` to resume a run, or `restore_ckpt=<path>` to fine-tune from a checkpoint.
+Checkpoints are saved to `save_path` every 10k steps.
+
+### Release recipe
+
+| | `train_mix_v4` |
+|---|---|
+| backbone | DA3MONO-LARGE, frozen |
+| objective | sequence L1 (γ = 0.9) on `init_disp` + 16 GRU iterations, plus surface-normal shape loss (0.1, 10k-step warmup) |
+| data | 7-dataset mixture above, 50k samples / epoch, crop 384 × 768 |
+| batch | 2 per GPU × 4 GPUs = 8 |
+| optimizer | AdamW, lr 2e-4, one-cycle schedule (pct_start 0.01), weight decay 1e-5, grad clip 1.0 |
+| steps | 200k |
+| max disparity | 192 |
+
+Any config key can be overridden on the command line (Hydra), e.g. `lr=1e-4`, `total_step=100000`,
+`shape_loss_weight=0`. Logs go to Weights & Biases; run `wandb offline` to keep them local.
+
+## Acknowledgements
+
+ARStereo builds on [PromptStereo](https://github.com/Windsrain/PromptStereo),
+[Depth Anything 3](https://github.com/ByteDance-Seed/Depth-Anything-3),
+[DINOv2](https://github.com/facebookresearch/dinov2),
+[IGEV-Stereo](https://github.com/gangweix/IGEV),
+[RAFT-Stereo](https://github.com/princeton-vl/RAFT-Stereo) and
+[MonSter](https://github.com/Junda24/MonSter). We thank the authors for releasing their code.
+See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for their licenses.
 
 ## Citation
 
-If you find this work useful, please consider citing:
-
 ```bibtex
-@inproceedings{zhang2027arstereo,
-  title     = {ARStereo: Rethinking Monocular Geometry Priors for Zero-Shot Non-Lambertian Stereo Matching},
-  author    = {Zhang, Zhiyue and Liu, Muxin and Lyu, Xiaoyang and Qi, Xiaojuan},
-  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
-  year      = {2027}
+@misc{zhang2026arstereo,
+  title  = {{ARStereo}},
+  author = {Zhang, Zhiyue},
+  year   = {2026},
+  note   = {Code: https://github.com/TODO/ARStereo}
 }
 ```
+
+## License
+
+- **Code**: [MIT](LICENSE). Files in `arstereo/model/depth_anything_v3/` that carry a ByteDance or
+  Meta copyright header are under [Apache-2.0](LICENSES/Apache-2.0.txt). Third-party attributions
+  are in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+- **DA3MONO-LARGE weights**: Apache-2.0, downloaded from the official Hugging Face repository and
+  not redistributed here.
+- **ARStereo weights**: for **non-commercial research use only**. Several training datasets (e.g.
+  FSD, CREStereo, TranScene) allow only research or non-commercial use; please also follow their
+  terms.

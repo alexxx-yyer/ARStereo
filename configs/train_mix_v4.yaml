@@ -1,0 +1,139 @@
+defaults:
+ - model: arstereo
+ - _self_
+
+hydra:
+  run:
+    dir: .
+  output_subdir: null
+
+gpus: ${oc.env:CUDA_VISIBLE_DEVICES, '0,1,2,3'}
+seed: 42
+restore_ckpt: null   # model weights only (for fine-tuning)
+resume_ckpt: null    # full state: "latest" or path to *_full.pth (for resuming interrupted training)
+
+# all datasets live under $DATA_ROOT (default: ./datasets)
+data_root: ${oc.env:DATA_ROOT,datasets}
+
+project_name: arstereo-mix-v4
+wandb: {}
+
+# training
+batch_size: 8
+num_gpu: 4
+lr: 2e-4
+wdecay: 1e-5
+total_step: 200000
+train_iters: ${model.train_iters}
+valid_iters: ${model.valid_iters}
+max_disp: ${model.instance.cfg.gwc_max_disp}
+loss_gamma: 0.9
+grad_clip: 1.0
+pct_start: 0.01
+
+# Shape (surface-normal) loss on the final disparity prediction.
+# weight 0.1: the normal term (1-cos, typically ~0.05-0.2) acts as a gentle
+#   structure regularizer next to the 16-iter L1 sum. 0 disables it.
+# warmup 10000 steps: early disparity is too noisy for meaningful normals.
+shape_loss_weight: 0.1
+shape_loss_warmup: 10000
+
+save_path: ./checkpoints/arstereo-mix-v4/
+save_frequency: 10000
+val_frequency: 5000
+
+# ratio-based sampling: 50K samples per epoch
+epoch_size: 50000
+
+# === Config-driven training datasets ===
+# TranScene is included for transparent / reflective surfaces
+train_dataset:
+  SceneFlowFull:
+    ratio: 0.45
+    instance:
+      _target_: arstereo.data.stereo_dataset.SceneFlowFull
+      aug_params: ${aug_params}
+      root: ${data_root}/sceneflow
+      dstype: frames_cleanpass
+      things_test: False
+  Illumination:
+    ratio: 0.10
+    instance:
+      _target_: arstereo.data.stereo_dataset.Illumination
+      aug_params: ${aug_params}
+      root: ${data_root}/ARSD
+      split: training
+  FoundationStereo:
+    ratio: 0.13
+    instance:
+      _target_: arstereo.data.stereo_dataset.FoundationStereoDataset
+      aug_params: ${aug_params}
+      root: ${data_root}/FSD
+  CREStereo:
+    ratio: 0.10
+    instance:
+      _target_: arstereo.data.stereo_dataset.CREStereo
+      aug_params: ${aug_params}
+      root: ${data_root}/CREStereo
+  TranScene:
+    ratio: 0.10
+    instance:
+      _target_: arstereo.data.stereo_dataset.TranScene
+      aug_params: ${aug_params}
+      root: ${data_root}/TranScene
+      split: TRAIN
+      groups: [D]
+  FallingThings:
+    ratio: 0.07
+    instance:
+      _target_: arstereo.data.stereo_dataset.FallingThings
+      aug_params: ${aug_params}
+      root: ${data_root}/FallingThings
+  VirtualKITTI2:
+    ratio: 0.05
+    instance:
+      _target_: arstereo.data.stereo_dataset.VirtualKITTI2
+      aug_params: ${aug_params}
+      root: ${data_root}/vkitti2
+
+train_dataloader:
+  split: False
+  batch_size_per_gpu: 2
+  total_batch_size: null
+  param:
+    batch_size: null
+    num_workers: null
+    pin_memory: True
+    shuffle: True
+    drop_last: True
+
+# augmentation
+aug_params:
+  crop_size: [384, 768]
+  color_jitter:
+    brightness: [0.6, 1.4]
+    contrast: [0.6, 1.4]
+    saturation: [0.6, 1.4]
+    hue: 0.5
+    asymmetric_prob: 0.2
+  random_scale:
+    min_scale: -0.2
+    max_scale: 0.5
+    scale_prob: 0.8
+    stretch_prob: 0.8
+    max_stretch: 0.2
+  random_erase:
+    prob: 0.5
+    max_time: 3
+    bound: [50, 100]
+  y_jitter: True
+
+# Validation (SceneFlow FlyingThings3D test split)
+val_dataset:
+  SceneFlowTest:
+    outlier: 1
+    instance:
+      _target_: arstereo.data.stereo_dataset.SceneFlowFull
+      root: ${data_root}/sceneflow
+      dstype: frames_cleanpass
+      things_test: True

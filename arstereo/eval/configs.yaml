@@ -1,0 +1,66 @@
+# 所有模型 / 数据集路径。变量用 ${key} 占位，`paths` 下的 key 可在下面任何
+# 字段里被替换；相对路径会相对 REPO_ROOT (= ARStereo 仓库根目录) 解析。
+#
+# 要换数据/权重位置，只改这个文件，不需要动评测脚本。
+
+paths:
+  ckpt_root:  checkpoints
+  data_root:  ${DATA_ROOT}   # 环境变量 DATA_ROOT（默认 ./datasets）
+  # Depth-Anything-V3 (DA3MONO-LARGE)。checkpoints/DA3MONO-LARGE 是指向权重目录的软链。
+  dav3_ckpt:  ${ckpt_root}/DA3MONO-LARGE/model.safetensors
+
+# ---------------------------------------------------------------------------
+# 数据集：(input_root, input_scale)。run_eval_loop 会按 input_scale 降采样
+# 输入，然后用 align_gt_to_pred 把 GT 对齐到预测分辨率。不存在的目录自动跳过。
+# ---------------------------------------------------------------------------
+datasets:
+  middlebury:
+    input_root: ${data_root}/MiddEval3
+    input_scale: 1.0
+  # MiddEval3 官方 Quarter 分辨率包 (MiddEval3-data-Q + GT0-Q)，同一个根目录。
+  middlebury_q:
+    input_root: ${data_root}/MiddEval3
+    input_scale: 1.0
+  middlebury2021:
+    input_root: ${data_root}/Middlebury2021
+    input_scale: 1.0
+  eth3d:
+    input_root: ${data_root}/ETH3D
+    input_scale: 1.0
+  kitti2012:
+    input_root: ${data_root}/kitti2012
+    input_scale: 1.0
+  # KITTI 2012 官方 Reflective-surfaces GT (disp_refl_occ / disp_refl_noc)，
+  # 与 kitti2012 共用同一份图像；GT 只在反光区域有值，无反光的帧自动不计入均值。
+  kitti2012_reflective:
+    input_root: ${data_root}/kitti2012
+    input_scale: 1.0
+  kitti2015:
+    input_root: ${data_root}/kitti2015
+    input_scale: 1.0
+  drivingstereo_cloudy:
+    input_root: ${data_root}/DrivingStereo
+    input_scale: 1.0
+  drivingstereo_foggy:
+    input_root: ${data_root}/DrivingStereo
+    input_scale: 1.0
+  drivingstereo_rainy:
+    input_root: ${data_root}/DrivingStereo
+    input_scale: 1.0
+  drivingstereo_sunny:
+    input_root: ${data_root}/DrivingStereo
+    input_scale: 1.0
+  booster:
+    input_root: ${data_root}/booster_gt/train
+    input_scale: 0.25
+
+# ---------------------------------------------------------------------------
+# 模型：key 是脚本 --models 接受的名字（见 arstereo/eval/registry.py），
+# 下面每个 dict 直接作为 Baseline(...) 的关键字参数（device 运行时注入）。
+# checkpoints/<run>/ 是指向训练产物目录的软链。
+# ---------------------------------------------------------------------------
+models:
+  # 最终模型 (train_mix_v4)
+  arstereo:
+    restore_ckpt: ${ckpt_root}/dav3-mix-v4-shape-normal-gru/final.pth
+    dav3_ckpt:    ${dav3_ckpt}

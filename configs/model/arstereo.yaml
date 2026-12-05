@@ -1,0 +1,31 @@
+name: ARStereo
+train_iters: 16
+valid_iters: 32
+instance:
+  _target_: arstereo.model.ARStereo
+  cfg:
+    # DAv3-native widened stereo feature widths (was [64, 128, 192, 256] when
+    # bottle-necked by Feat_transfer + DAv2-compat stereo_head).
+    feat_dim: [128, 256, 384, 512]
+    stem_dim: [32, 64, 128, 192, 256]
+    # DAv3-native wide mono context (was implicitly features//2 = 128 in the
+    # legacy StructureEncoder; new DA3DPTHead.output_conv1_v3 emits 256 ch).
+    mono_ctx_dim: 256
+    gwc_max_disp: 192
+    gwc_group: 8
+    corr_level: 2
+    corr_radius: 4
+    n_downsample: 2
+    pretrained_model:
+      name: DepthAnythingV3
+      checkpoint: checkpoints/DA3MONO-LARGE/model.safetensors  # relative to repo root (launch from ARStereo/)
+      features: 256
+      out_channels: [256, 512, 1024, 1024]
+      use_bn: False
+      instance:
+        _target_: arstereo.model.depth_anything_v3.DepthAnythingV3
+        encoder: vitl
+        features: ${..features}
+        out_channels: ${..out_channels}
+        use_bn: False
+        use_clstoken: False
