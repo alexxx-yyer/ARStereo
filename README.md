@@ -1,6 +1,6 @@
 <div align="center">
-<h1>ARStereo</h1>
-<h3>Stereo Matching with a Monocular Depth Prior</h3>
+<h1>ARStereo: Rethinking Monocular Geometry Priors for Zero-Shot Non-Lambertian Stereo Matching</h1>
+<h3>AAAI 2027</h3>
 
 <a href="#"><img src="https://img.shields.io/badge/arXiv-coming%20soon-b31b1b" height="20" alt="arXiv"></a>
 <a href="https://huggingface.co/TODO/ARStereo"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Model-blue" height="20" alt="Model"></a>
@@ -146,7 +146,7 @@ See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for their licenses.
 
 ```bibtex
 @misc{zhang2026arstereo,
-  title  = {{ARStereo}},
+  title  = {{ARStereo}: Rethinking Monocular Geometry Priors for Zero-Shot Non-Lambertian Stereo Matching},
   author = {Zhang, Zhiyue},
   year   = {2026},
   note   = {Code: https://github.com/TODO/ARStereo}
