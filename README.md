@@ -1,13 +1,28 @@
 <div align="center">
 <h1>ARStereo: Rethinking Monocular Geometry Priors for Zero-Shot Non-Lambertian Stereo Matching</h1>
+
+<p>
+<b>Zhiyue Zhang</b><sup>*</sup> · <b>Muxin Liu</b><sup>*</sup> · <b><a href="https://shawlyu.github.io/">Xiaoyang Lyu</a></b> · <b><a href="https://xjqi.github.io/">Xiaojuan Qi</a></b><sup>†</sup><br>
+The University of Hong Kong<br>
+<sub><sup>*</sup>Equal contribution &nbsp; <sup>†</sup>Corresponding author</sub>
+</p>
+
 <h3>AAAI 2027</h3>
 
 <a href="#"><img src="https://img.shields.io/badge/arXiv-coming%20soon-b31b1b" height="20" alt="arXiv"></a>
+<a href="https://alexxx-yyer.github.io/ARStereo-page/"><img src="https://img.shields.io/badge/Project-Page-1f6feb" height="20" alt="Project Page"></a>
 <a href="https://huggingface.co/TODO/ARStereo"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Model-blue" height="20" alt="Model"></a>
+<a href="https://huggingface.co/datasets/AlexCheung1124/ARStereo-Dataset"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Dataset-yellow" height="20" alt="Dataset"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-lightgrey" height="20" alt="License"></a>
-
-Zhiyue Zhang
 </div>
+
+<p align="center">
+  <a href="https://alexxx-yyer.github.io/ARStereo-page/"><img src="assets/teaser.png" width="480" alt="ARStereo teaser: RMSE against recent stereo methods on KITTI, Middlebury 2021 and Booster, and visual results on Booster"></a>
+</p>
+
+> [!TIP]
+> In-the-wild videos, an interactive 3D point-cloud viewer and the full benchmark tables are on the
+> **[project page](https://alexxx-yyer.github.io/ARStereo-page/)**.
 
 ## Overview
 
@@ -15,6 +30,10 @@ Zhiyue Zhang
 [Depth Anything 3](https://github.com/ByteDance-Seed/Depth-Anything-3) monocular model (DA3MONO-LARGE).
 A GWC cost volume gives the initial disparity, and a GRU refines it using mono features and a
 surface-normal prior. The mono model only contributes structure; the metric scale comes from stereo matching.
+
+<p align="center">
+  <img src="assets/architecture.png" width="100%" alt="ARStereo architecture: M2SA adapts frozen DA3-Mono encoder features into stereo features for the cost volume; the GRU refines disparity under Surface-Consistency Guidance (SCG)">
+</p>
 
 ```
 ARStereo/
@@ -91,7 +110,7 @@ To evaluate a new checkpoint, add an entry under `models:` in
 | dataset | config key | ratio in `train_mix_v4` |
 |---|---|---|
 | [SceneFlow](https://lmb.informatik.uni-freiburg.de/resources/datasets/SceneFlowDatasets.en.html) (cleanpass) | `SceneFlowFull` | 0.45 |
-| ARSD (ours, simulated; release coming soon) | `Illumination` | 0.10 |
+| [ARSD](https://huggingface.co/datasets/AlexCheung1124/ARStereo-Dataset) (ours, simulated) | `Illumination` | 0.10 |
 | [FoundationStereo Dataset (FSD)](https://github.com/NVlabs/FoundationStereo) | `FoundationStereo` | 0.13 |
 | [CREStereo](https://github.com/megvii-research/CREStereo) | `CREStereo` | 0.10 |
 | TranScene (transparent / reflective) | `TranScene` | 0.10 |
@@ -106,6 +125,15 @@ $DATA_ROOT/
 ```
 
 Expected folder layouts are in [`arstereo/data/stereo_dataset.py`](arstereo/data/stereo_dataset.py).
+
+**ARSD** (our simulated dataset, ~31 GB) is on Hugging Face at [`AlexCheung1124/ARStereo-Dataset`](https://huggingface.co/datasets/AlexCheung1124/ARStereo-Dataset).
+Each frame has left/right RGB under 8 lighting conditions, plus left/right disparity, surface normals
+and the camera pose. Download and unpack it into `$DATA_ROOT/ARSD/training/`:
+
+```bash
+hf download AlexCheung1124/ARStereo-Dataset training.tar --repo-type dataset --local-dir $DATA_ROOT/ARSD
+tar -xf $DATA_ROOT/ARSD/training.tar -C $DATA_ROOT/ARSD && rm $DATA_ROOT/ARSD/training.tar
+```
 
 ### Launching
 
@@ -144,11 +172,11 @@ ARStereo builds on [PromptStereo](https://github.com/Windsrain/PromptStereo),
 ## Citation
 
 ```bibtex
-@misc{zhang2026arstereo,
-  title  = {{ARStereo}: Rethinking Monocular Geometry Priors for Zero-Shot Non-Lambertian Stereo Matching},
-  author = {Zhang, Zhiyue},
-  year   = {2026},
-  note   = {Code: https://github.com/TODO/ARStereo}
+@inproceedings{zhang2027arstereo,
+  title     = {{ARStereo}: Rethinking Monocular Geometry Priors for Zero-Shot Non-Lambertian Stereo Matching},
+  author    = {Zhang, Zhiyue and Liu, Muxin and Lyu, Xiaoyang and Qi, Xiaojuan},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year      = {2027}
 }
 ```
 
@@ -158,6 +186,7 @@ ARStereo builds on [PromptStereo](https://github.com/Windsrain/PromptStereo),
   Meta copyright header are under [Apache-2.0](http://www.apache.org/licenses/LICENSE-2.0).
 - **DA3MONO-LARGE weights**: Apache-2.0, downloaded from the official Hugging Face repository and
   not redistributed here.
+- **ARSD dataset**: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (see the [dataset card](https://huggingface.co/datasets/AlexCheung1124/ARStereo-Dataset)).
 - **ARStereo weights**: for **non-commercial research use only**. Several training datasets (e.g.
   FSD, CREStereo, TranScene) allow only research or non-commercial use; please also follow their
   terms.
