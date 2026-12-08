@@ -11,7 +11,7 @@ The University of Hong Kong<br>
 
 <a href="#"><img src="https://img.shields.io/badge/arXiv-coming%20soon-b31b1b" height="20" alt="arXiv"></a>
 <a href="https://alexxx-yyer.github.io/ARStereo-page/"><img src="https://img.shields.io/badge/Project-Page-1f6feb" height="20" alt="Project Page"></a>
-<a href="https://huggingface.co/TODO/ARStereo"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Model-blue" height="20" alt="Model"></a>
+<a href="https://huggingface.co/AlexCheung1124/ARStereo"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Model-blue" height="20" alt="Model"></a>
 <a href="https://huggingface.co/datasets/AlexCheung1124/ARStereo-Dataset"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Dataset-yellow" height="20" alt="Dataset"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-lightgrey" height="20" alt="License"></a>
 </div>
@@ -49,7 +49,7 @@ All commands are run from the repository root.
 
 | | where |
 |---|---|
-| ARStereo (`--models arstereo`, trained with `train_mix_v4`) | Hugging Face [`TODO/ARStereo`](https://huggingface.co/TODO/ARStereo) → `checkpoints/dav3-mix-v4-shape-normal-gru/final.pth` |
+| ARStereo (`--models arstereo`, trained with `train_mix_v4`) | Hugging Face [`AlexCheung1124/ARStereo`](https://huggingface.co/AlexCheung1124/ARStereo) → `checkpoints/ARStereo/final.safetensors` |
 | DA3MONO-LARGE (frozen backbone) | Hugging Face [`depth-anything/DA3MONO-LARGE`](https://huggingface.co/depth-anything/DA3MONO-LARGE) → `checkpoints/DA3MONO-LARGE/` |
 
 Download everything into `checkpoints/`:
@@ -57,7 +57,7 @@ Download everything into `checkpoints/`:
 ```bash
 pip install -U "huggingface_hub[cli]"
 hf download depth-anything/DA3MONO-LARGE --local-dir checkpoints/DA3MONO-LARGE
-hf download TODO/ARStereo --local-dir checkpoints
+hf download AlexCheung1124/ARStereo final.safetensors --local-dir checkpoints/ARStereo
 ```
 
 To keep them elsewhere, edit `ckpt_root` / `dav3_ckpt` in [`arstereo/eval/configs.yaml`](arstereo/eval/configs.yaml).

@@ -50,5 +50,5 @@ datasets:
 models:
   # 最终模型 (train_mix_v4)
   arstereo:
-    restore_ckpt: ${ckpt_root}/dav3-mix-v4-shape-normal-gru/final.pth
+    restore_ckpt: ${ckpt_root}/ARStereo/final.safetensors   # huggingface.co/AlexCheung1124/ARStereo
     dav3_ckpt:    ${dav3_ckpt}
