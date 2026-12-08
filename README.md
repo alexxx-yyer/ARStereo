@@ -84,14 +84,14 @@ export DATA_ROOT=/path/to/datasets
 
 ```
 $DATA_ROOT/
-├── MiddEval3/   Middlebury2021/   ETH3D/   kitti2012/   kitti2015/   DrivingStereo/
+├── MiddEval3/   Middlebury2021/   ETH3D/   kitti2012/   kitti2015/
 └── booster_gt/train/
 ```
 
 ### Run
 
 ```bash
-python evaluate.py --bench standard     --models arstereo   # Middlebury, ETH3D, KITTI, DrivingStereo, Booster
+python evaluate.py --bench standard     --models arstereo   # Middlebury, ETH3D, KITTI, Booster
 python evaluate.py --bench booster      --models arstereo   # Booster: transparent / non-transparent regions
 ```
 
@@ -107,15 +107,15 @@ To evaluate a new checkpoint, add an entry under `models:` in
 
 ### Training data
 
-| dataset | config key | ratio in `train_mix_v4` |
-|---|---|---|
-| [SceneFlow](https://lmb.informatik.uni-freiburg.de/resources/datasets/SceneFlowDatasets.en.html) (cleanpass) | `SceneFlowFull` | 0.45 |
-| [ARSD](https://huggingface.co/datasets/AlexCheung1124/ARStereo-Dataset) (ours, simulated) | `Illumination` | 0.10 |
-| [FoundationStereo Dataset (FSD)](https://github.com/NVlabs/FoundationStereo) | `FoundationStereo` | 0.13 |
-| [CREStereo](https://github.com/megvii-research/CREStereo) | `CREStereo` | 0.10 |
-| TranScene (transparent / reflective) | `TranScene` | 0.10 |
-| [Falling Things](https://research.nvidia.com/publication/2018-06_falling-things-synthetic-dataset-3d-object-detection-and-pose-estimation) | `FallingThings` | 0.07 |
-| [Virtual KITTI 2](https://europe.naverlabs.com/research/computer-vision/proxy-virtual-worlds-vkitti-2/) | `VirtualKITTI2` | 0.05 |
+| dataset | config key |
+|---|---|
+| [SceneFlow](https://lmb.informatik.uni-freiburg.de/resources/datasets/SceneFlowDatasets.en.html) (cleanpass) | `SceneFlowFull` |
+| [ARSD](https://huggingface.co/datasets/AlexCheung1124/ARStereo-Dataset) (ours, simulated) | `Illumination` |
+| [FoundationStereo Dataset (FSD)](https://github.com/NVlabs/FoundationStereo) | `FoundationStereo` |
+| [CREStereo](https://github.com/megvii-research/CREStereo) | `CREStereo` |
+| TranScene (transparent / reflective) | `TranScene` |
+| [Falling Things](https://research.nvidia.com/publication/2018-06_falling-things-synthetic-dataset-3d-object-detection-and-pose-estimation) | `FallingThings` |
+| [Virtual KITTI 2](https://europe.naverlabs.com/research/computer-vision/proxy-virtual-worlds-vkitti-2/) | `VirtualKITTI2` |
 
 Training data is also read from `$DATA_ROOT`:
 

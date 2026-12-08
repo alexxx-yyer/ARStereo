@@ -12,7 +12,7 @@ import importlib
 import sys
 
 BENCHES = {
-    "standard": "arstereo.eval.bench_standard",          # Middlebury / ETH3D / KITTI / DrivingStereo / Booster
+    "standard": "arstereo.eval.bench_standard",          # Middlebury / ETH3D / KITTI / Booster
     "booster": "arstereo.eval.bench_booster",            # Booster: transparent / non-transparent regions, per class
 }
 

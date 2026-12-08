@@ -61,12 +61,6 @@ def load_gt_disp(
     elif gt_loader == "booster_npy":
         disp = np.load(gt_path).astype(np.float32)
         disp = np.where(np.isfinite(disp), disp, 0.0).astype(np.float32)
-    elif gt_loader == "drivingstereo_half":
-        # DrivingStereo half-size PNG disparity: value / 256.0
-        img = cv2.imread(str(gt_path), cv2.IMREAD_ANYDEPTH)
-        if img is None:
-            raise FileNotFoundError(f"Cannot read DrivingStereo disp: {gt_path}")
-        disp = img.astype(np.float32) / 256.0
     else:
         raise ValueError(f"Unknown gt_loader: {gt_loader}")
     valid = ((disp > 0) & (disp < gt_max_disp)).astype(np.uint8)
@@ -383,38 +377,6 @@ def collect_booster(input_root: Path) -> List[StereoSample]:
     return samples
 
 
-def collect_drivingstereo(input_root: Path, split: str) -> List[StereoSample]:
-    """DrivingStereo layout: <root>/<split>/(left|right)-image-half-size/*.jpg
-    + disparity-map-half-size/*.png. No occlusion mask.
-    """
-    base = input_root / split if (input_root / split).is_dir() else input_root
-    left_dir  = base / "left-image-half-size"
-    right_dir = base / "right-image-half-size"
-    disp_dir  = base / "disparity-map-half-size"
-    if not (left_dir.is_dir() and right_dir.is_dir() and disp_dir.is_dir()):
-        raise FileNotFoundError(
-            f"DrivingStereo split {split!r} missing one of "
-            f"{left_dir.name}/{right_dir.name}/{disp_dir.name} under {base}."
-        )
-    samples: List[StereoSample] = []
-    for left in sorted(left_dir.glob("*.jpg")):
-        right = right_dir / left.name
-        disp  = disp_dir  / (left.stem + ".png")
-        if not (right.exists() and disp.exists()):
-            continue
-        samples.append({
-            "scene": left.stem,
-            "left_path": left,
-            "right_path": right,
-            "gt_path": disp,
-            "occ_mask_path": None,
-            "noc_gt_path": None,
-            "gt_loader": "drivingstereo_half",
-            "gt_max_disp": 1000.0,
-        })
-    return samples
-
-
 DATASET_LOADERS = {
     "middlebury":             collect_middlebury_h,
     "middlebury_q":           lambda p: collect_middlebury_h(p, res="Q"),
@@ -424,10 +386,6 @@ DATASET_LOADERS = {
     "kitti2012_reflective":   lambda p: collect_kitti(p, "kitti2012", reflective=True),
     "kitti2015":              lambda p: collect_kitti(p, "kitti2015"),
     "booster":                collect_booster,
-    "drivingstereo_cloudy":   lambda p: collect_drivingstereo(p, "cloudy"),
-    "drivingstereo_foggy":    lambda p: collect_drivingstereo(p, "foggy"),
-    "drivingstereo_rainy":    lambda p: collect_drivingstereo(p, "rainy"),
-    "drivingstereo_sunny":    lambda p: collect_drivingstereo(p, "sunny"),
 }
 
 

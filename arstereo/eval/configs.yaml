@@ -38,18 +38,6 @@ datasets:
   kitti2015:
     input_root: ${data_root}/kitti2015
     input_scale: 1.0
-  drivingstereo_cloudy:
-    input_root: ${data_root}/DrivingStereo
-    input_scale: 1.0
-  drivingstereo_foggy:
-    input_root: ${data_root}/DrivingStereo
-    input_scale: 1.0
-  drivingstereo_rainy:
-    input_root: ${data_root}/DrivingStereo
-    input_scale: 1.0
-  drivingstereo_sunny:
-    input_root: ${data_root}/DrivingStereo
-    input_scale: 1.0
   booster:
     input_root: ${data_root}/booster_gt/train
     input_scale: 0.25
