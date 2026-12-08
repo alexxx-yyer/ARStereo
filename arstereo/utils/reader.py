@@ -104,7 +104,12 @@ def booster_disp_reader(filename, mask):
     return disp, valid.astype(np.float32)
 
 def illumination_disp_reader(filename, mask=None):
-    disp = np.load(filename).astype(np.float32)
+    """ARSD: float32 disparity in ``disparity.npz`` (key ``disparity``) or a bare ``.npy``."""
+    if filename.endswith('.npz'):
+        with np.load(filename) as z:
+            disp = z['disparity'].astype(np.float32)
+    else:
+        disp = np.load(filename).astype(np.float32)
     valid = (np.isfinite(disp) & (disp > 0)).astype(np.float32)
     return disp, valid
 

@@ -334,9 +334,12 @@ class Illumination(StereoDataset):
         for scene in scenes:
             frames = sorted(glob(os.path.join(scene, 'frame_*')))
             for frame in frames:
-                disp_path = os.path.join(frame, 'gt', 'left', 'disparity.npy')
+                gt_dir = os.path.join(frame, 'gt', 'left')
+                disp_path = os.path.join(gt_dir, 'disparity.npz')  # released format
                 if not os.path.exists(disp_path):
-                    continue
+                    disp_path = os.path.join(gt_dir, 'disparity.npy')  # older local exports
+                    if not os.path.exists(disp_path):
+                        continue
                 for light in lights:
                     left = os.path.join(frame, 'rgb', 'left', f'{light}.png')
                     right = os.path.join(frame, 'rgb', 'right', f'{light}.png')
