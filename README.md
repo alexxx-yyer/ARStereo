@@ -184,9 +184,10 @@ ARStereo builds on [PromptStereo](https://github.com/Windsrain/PromptStereo),
 
 - **Code**: [MIT](LICENSE). Files in `arstereo/model/depth_anything_v3/` that carry a ByteDance or
   Meta copyright header are under [Apache-2.0](http://www.apache.org/licenses/LICENSE-2.0).
-- **DA3MONO-LARGE weights**: Apache-2.0, downloaded from the official Hugging Face repository and
-  not redistributed here.
+- **ARStereo weights**: [Apache-2.0](http://www.apache.org/licenses/LICENSE-2.0) (see the [model card](https://huggingface.co/AlexCheung1124/ARStereo)). The checkpoint also
+  contains the frozen DA3MONO-LARGE backbone.
+- **DA3MONO-LARGE weights**: Apache-2.0, from the official Hugging Face repository.
 - **ARSD dataset**: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (see the [dataset card](https://huggingface.co/datasets/AlexCheung1124/ARStereo-Dataset)).
-- **ARStereo weights**: for **non-commercial research use only**. Several training datasets (e.g.
-  FSD, CREStereo, TranScene) allow only research or non-commercial use; please also follow their
-  terms.
+- **Third-party training data**: FSD, CREStereo, TranScene and the other training datasets keep
+  their own licenses, some of which allow only research or non-commercial use; follow their terms
+  if you download them to retrain.
